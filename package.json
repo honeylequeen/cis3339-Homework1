@@ -1,0 +1,16 @@
+{
+  "name": "cis3339-homework1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CIS 3339 Homework 1 — Vue 3 + Express + MongoDB Student Management System",
+  "scripts": {
+    "postinstall": "node scripts/npm-in.js backend install && node scripts/npm-in.js frontend install",
+    "build": "node scripts/npm-in.js frontend run build",
+    "start": "node scripts/npm-in.js backend start",
+    "dev:backend": "node scripts/npm-in.js backend run dev",
+    "dev:frontend": "node scripts/npm-in.js frontend run dev"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
