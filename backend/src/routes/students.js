@@ -1,5 +1,5 @@
 const express = require('express');
-const { Student } = require('../models');
+const { Student, Enrollment } = require('../models');
 
 const router = express.Router();
 
@@ -50,11 +50,28 @@ router.post('/', async (req, res) => {
   res.status(201).json({ message: 'Student added successfully', student });
 });
 
-// DELETE /api/students/:studentId
-router.delete('/:studentId', async (req, res) => {
-  const student = await Student.findOneAndDelete({ studentId: req.params.studentId });
+// GET /api/students/:studentId/courses  — courses this student is enrolled in
+router.get('/:studentId/courses', async (req, res) => {
+  const student = await Student.findOne({ studentId: req.params.studentId });
   if (!student) return res.status(404).json({ error: 'Student not found' });
-  res.json({ message: 'Student deleted successfully', student });
+
+  const enrollments = await Enrollment.find({ student: student._id }).populate('course');
+  res.json(enrollments.map((e) => e.course).filter(Boolean));
+});
+
+// DELETE /api/students/:studentId  — also removes the student's enrollments
+router.delete('/:studentId', async (req, res) => {
+  const student = await Student.findOne({ studentId: req.params.studentId });
+  if (!student) return res.status(404).json({ error: 'Student not found' });
+
+  const { deletedCount } = await Enrollment.deleteMany({ student: student._id });
+  await student.deleteOne();
+
+  res.json({
+    message: `Student deleted successfully (${deletedCount} enrollment(s) removed)`,
+    student,
+    enrollmentsRemoved: deletedCount,
+  });
 });
 
 module.exports = router;
